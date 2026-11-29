@@ -1,0 +1,93 @@
+
+sequenceDiagram
+    autonumber
+
+    actor Admin as Admin/LPPM
+    participant FE as Frontend Next.js
+    participant GW as API Gateway
+    participant AS as Academic Data Service
+    participant DB as PostgreSQL
+    participant FS as File Storage
+
+    rect rgb(235, 245, 255)
+        Note over Admin,FE: Tahap 1 - Membuka fitur import
+
+        Admin->>FE: Membuka menu Data Peserta
+        FE->>GW: GET /api/academic/import/template
+        GW->>AS: Meminta informasi template
+        AS-->>GW: Informasi template
+        GW-->>FE: Response template
+        FE-->>Admin: Menampilkan pilihan jenis data
+    end
+
+    rect rgb(240, 253, 244)
+        Note over Admin,FS: Tahap 2 - Mengunggah file
+
+        Admin->>FE: Memilih jenis data dan file Excel/CSV
+        FE->>GW: POST /api/academic/import/validate
+        GW->>AS: Meneruskan file untuk validasi
+
+        AS->>AS: Memeriksa format dan ukuran file
+
+        alt Format file tidak valid
+            AS-->>GW: Error format file
+            GW-->>FE: HTTP 400 - Bad Request
+            FE-->>Admin: Menampilkan pesan kesalahan
+        else Format file valid
+            AS->>FS: Menyimpan file sementara
+            FS-->>AS: Lokasi file sementara
+            AS->>AS: Membaca isi file
+        end
+    end
+
+    rect rgb(255, 249, 235)
+        Note over AS,DB: Tahap 3 - Validasi isi dan duplikasi
+
+        AS->>AS: Memeriksa struktur kolom
+
+        alt Struktur kolom tidak sesuai
+            AS-->>GW: Kesalahan struktur kolom
+            GW-->>FE: HTTP 422 - Unprocessable Entity
+            FE-->>Admin: Menampilkan kesalahan template
+        else Struktur kolom sesuai
+            AS->>AS: Memvalidasi setiap baris data
+            AS->>DB: Memeriksa NIM/NIDN yang sudah terdaftar
+            DB-->>AS: Hasil pemeriksaan duplikasi
+            AS->>AS: Membuat ringkasan hasil validasi
+            AS-->>GW: Hasil validasi dan daftar kesalahan
+            GW-->>FE: Response hasil validasi
+            FE-->>Admin: Menampilkan pratinjau data
+        end
+    end
+
+    rect rgb(245, 243, 255)
+        Note over Admin,DB: Tahap 4 - Konfirmasi dan penyimpanan
+
+        Admin->>FE: Mengonfirmasi proses import
+        FE->>GW: POST /api/academic/import/confirm
+        GW->>AS: Meminta penyimpanan data tervalidasi
+
+        AS->>DB: Memulai transaksi database
+
+        alt Proses penyimpanan berhasil
+            AS->>DB: Menyimpan data mahasiswa/dosen
+            AS->>DB: Menyimpan riwayat import
+            AS->>DB: Commit transaksi
+            DB-->>AS: Konfirmasi penyimpanan
+
+            AS->>FS: Menghapus file sementara
+            FS-->>AS: Konfirmasi penghapusan
+
+            AS-->>GW: Ringkasan hasil import
+            GW-->>FE: HTTP 200 - OK
+            FE-->>Admin: Menampilkan hasil import berhasil
+
+        else Terjadi kesalahan penyimpanan
+            AS->>DB: Rollback transaksi
+            DB-->>AS: Transaksi dibatalkan
+
+            AS-->>GW: Informasi kegagalan
+            GW-->>FE: HTTP 500 - Internal Server Error
+            FE-->>Admin: Menampilkan pesan kegagalan
+        end
+    end

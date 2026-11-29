@@ -1,0 +1,261 @@
+
+erDiagram
+
+    ROLE {
+        uuid id PK
+        varchar name
+        text description
+    }
+
+    USER_ACCOUNT {
+        uuid id PK
+        varchar name
+        varchar email
+        varchar password_hash
+        boolean is_active
+        timestamp created_at
+    }
+
+    USER_ROLE {
+        uuid user_id PK, FK
+        uuid role_id PK, FK
+    }
+
+    STUDENT {
+        uuid id PK
+        uuid user_id FK
+        varchar nim UK
+        varchar study_program
+        varchar faculty
+        varchar academic_year
+    }
+
+    LECTURER {
+        uuid id PK
+        uuid user_id FK
+        varchar nidn UK
+        varchar employee_number
+        varchar study_program
+    }
+
+    KKN_PERIOD {
+        uuid id PK
+        varchar name
+        date start_date
+        date end_date
+        varchar status
+    }
+
+    KKN_TYPE {
+        uuid id PK
+        varchar name
+        text description
+        boolean is_active
+    }
+
+    PARTICIPANT {
+        uuid id PK
+        uuid student_id FK
+        uuid period_id FK
+        uuid type_id FK
+        varchar status
+        timestamp created_at
+    }
+
+    KKN_GROUP {
+        uuid id PK
+        uuid period_id FK
+        varchar group_name
+        varchar group_code
+        varchar status
+    }
+
+    GROUP_MEMBER {
+        uuid id PK
+        uuid group_id FK
+        uuid participant_id FK
+        boolean is_group_leader
+    }
+
+    LOCATION {
+        uuid id PK
+        varchar name
+        text address
+        varchar village
+        varchar district
+        varchar regency
+        text description
+    }
+
+    PLACEMENT_ASSIGNMENT {
+        uuid id PK
+        uuid group_id FK
+        uuid location_id FK
+        uuid lecturer_id FK
+        date assignment_date
+        varchar status
+    }
+
+    WORK_PROGRAM {
+        uuid id PK
+        uuid group_id FK
+        varchar title
+        text description
+        date start_date
+        date end_date
+        varchar status
+    }
+
+    ATTENDANCE {
+        uuid id PK
+        uuid participant_id FK
+        date attendance_date
+        time check_in
+        time check_out
+        varchar status
+        text notes
+    }
+
+    LOGBOOK {
+        uuid id PK
+        uuid participant_id FK
+        date activity_date
+        varchar title
+        text description
+        varchar attachment_url
+        varchar status
+    }
+
+    MONITORING {
+        uuid id PK
+        uuid lecturer_id FK
+        uuid group_id FK
+        date monitoring_date
+        text notes
+        text recommendations
+    }
+
+    REPORT {
+        uuid id PK
+        uuid group_id FK
+        uuid participant_id FK
+        varchar title
+        varchar report_type
+        varchar file_url
+        varchar status
+        timestamp submitted_at
+    }
+
+    ASSESSMENT {
+        uuid id PK
+        uuid participant_id FK
+        uuid lecturer_id FK
+        decimal score
+        text feedback
+        timestamp assessed_at
+    }
+
+    ANNOUNCEMENT {
+        uuid id PK
+        uuid period_id FK
+        uuid created_by FK
+        varchar title
+        text content
+        timestamp published_at
+    }
+
+    DOCUMENT {
+        uuid id PK
+        uuid period_id FK
+        uuid uploaded_by FK
+        varchar title
+        varchar file_url
+        varchar document_type
+        timestamp uploaded_at
+    }
+
+    NOTIFICATION {
+        uuid id PK
+        uuid user_id FK
+        varchar title
+        text message
+        boolean is_read
+        timestamp created_at
+    }
+
+    IMPORT_BATCH {
+        uuid id PK
+        uuid imported_by FK
+        varchar file_name
+        varchar data_type
+        integer total_rows
+        integer success_rows
+        integer failed_rows
+        timestamp imported_at
+    }
+
+    IMPORT_ERROR {
+        uuid id PK
+        uuid batch_id FK
+        integer row_number
+        text error_message
+    }
+
+    AUDIT_LOG {
+        uuid id PK
+        uuid user_id FK
+        varchar action
+        varchar entity_name
+        uuid entity_id
+        timestamp created_at
+    }
+
+    %% USER AND ROLE RELATIONSHIPS
+    ROLE ||--o{ USER_ROLE : assigned
+    USER_ACCOUNT ||--o{ USER_ROLE : has
+    USER_ACCOUNT ||--o| STUDENT : has_profile
+    USER_ACCOUNT ||--o| LECTURER : has_profile
+
+    %% KKN MASTER DATA
+    KKN_PERIOD ||--o{ PARTICIPANT : contains
+    KKN_TYPE ||--o{ PARTICIPANT : classifies
+    STUDENT ||--o{ PARTICIPANT : participates
+
+    %% GROUP MANAGEMENT
+    KKN_PERIOD ||--o{ KKN_GROUP : has
+    KKN_GROUP ||--o{ GROUP_MEMBER : contains
+    PARTICIPANT ||--o| GROUP_MEMBER : assigned_to
+
+    %% LOCATION AND DPL
+    KKN_GROUP ||--o{ PLACEMENT_ASSIGNMENT : receives
+    LOCATION ||--o{ PLACEMENT_ASSIGNMENT : assigned_location
+    LECTURER ||--o{ PLACEMENT_ASSIGNMENT : assigned_as_dpl
+
+    %% STUDENT ACTIVITIES
+    KKN_GROUP ||--o{ WORK_PROGRAM : manages
+    PARTICIPANT ||--o{ ATTENDANCE : records
+    PARTICIPANT ||--o{ LOGBOOK : writes
+
+    %% MONITORING
+    LECTURER ||--o{ MONITORING : conducts
+    KKN_GROUP ||--o{ MONITORING : monitored
+
+    %% REPORTING AND ASSESSMENT
+    KKN_GROUP ||--o{ REPORT : submits
+    PARTICIPANT ||--o{ REPORT : submits
+    PARTICIPANT ||--o{ ASSESSMENT : receives
+    LECTURER ||--o{ ASSESSMENT : evaluates
+
+    %% INFORMATION MANAGEMENT
+    KKN_PERIOD ||--o{ ANNOUNCEMENT : contains
+    USER_ACCOUNT ||--o{ ANNOUNCEMENT : publishes
+    KKN_PERIOD ||--o{ DOCUMENT : contains
+    USER_ACCOUNT ||--o{ DOCUMENT : uploads
+
+    %% NOTIFICATION AND IMPORT
+    USER_ACCOUNT ||--o{ NOTIFICATION : receives
+    USER_ACCOUNT ||--o{ IMPORT_BATCH : performs
+    IMPORT_BATCH ||--o{ IMPORT_ERROR : contains
+
+    %% AUDIT
+    USER_ACCOUNT ||--o{ AUDIT_LOG : generates

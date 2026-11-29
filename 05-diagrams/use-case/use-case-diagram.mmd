@@ -1,0 +1,97 @@
+
+flowchart LR
+
+    %% =========================
+    %% ACTORS
+    %% =========================
+
+    Admin["Admin / LPPM"]
+    DPL["Dosen Pembimbing Lapangan (DPL)"]
+    Mahasiswa["Mahasiswa"]
+
+    %% =========================
+    %% SYSTEM BOUNDARY
+    %% =========================
+
+    subgraph SIMKKN["SISTEM INFORMASI MANAJEMEN KKN (SIM-KKN UNUSIA)"]
+
+        %% Authentication
+        UC01(["UC-01<br/>Login"])
+
+        %% KKN Management
+        UC02(["UC-02<br/>Mengelola Periode dan Jenis KKN"])
+        UC03(["UC-03<br/>Mengimpor Data Mahasiswa dan Dosen"])
+        UC04(["UC-04<br/>Mengelola Peserta KKN"])
+        UC05(["UC-05<br/>Mengelola Kelompok KKN"])
+        UC06(["UC-06<br/>Mengelola Lokasi dan Penempatan DPL"])
+
+        %% Activity Management
+        UC07(["UC-07<br/>Mengelola Pengumuman dan Dokumen"])
+        UC08(["UC-08<br/>Mengelola Program Kerja"])
+        UC09(["UC-09<br/>Mencatat Kehadiran"])
+        UC10(["UC-10<br/>Mengelola Logbook"])
+        UC11(["UC-11<br/>Melakukan Monitoring"])
+
+        %% Reporting and Assessment
+        UC12(["UC-12<br/>Mengelola Laporan KKN"])
+        UC13(["UC-13<br/>Melakukan Penilaian KKN"])
+
+        %% Dashboard and Archive
+        UC14(["UC-14<br/>Melihat Dashboard dan Rekapitulasi"])
+        UC15(["UC-15<br/>Mengelola Arsip KKN"])
+
+    end
+
+    %% =========================
+    %% ADMIN / LPPM ASSOCIATIONS
+    %% =========================
+
+    Admin --> UC01
+    Admin --> UC02
+    Admin --> UC03
+    Admin --> UC04
+    Admin --> UC05
+    Admin --> UC06
+    Admin --> UC07
+    Admin --> UC12
+    Admin --> UC14
+    Admin --> UC15
+
+    %% =========================
+    %% DPL ASSOCIATIONS
+    %% =========================
+
+    DPL --> UC01
+    DPL --> UC07
+    DPL --> UC08
+    DPL --> UC09
+    DPL --> UC10
+    DPL --> UC11
+    DPL --> UC12
+    DPL --> UC13
+    DPL --> UC14
+
+    %% =========================
+    %% MAHASISWA ASSOCIATIONS
+    %% =========================
+
+    Mahasiswa --> UC01
+    Mahasiswa --> UC07
+    Mahasiswa --> UC08
+    Mahasiswa --> UC09
+    Mahasiswa --> UC10
+    Mahasiswa --> UC12
+    Mahasiswa --> UC13
+    Mahasiswa --> UC14
+
+    %% =========================
+    %% STYLING
+    %% =========================
+
+    classDef actor fill:#E8F0FE,stroke:#315A9B,color:#172B4D,stroke-width:1.5px
+    classDef usecase fill:#FFFFFF,stroke:#555555,color:#222222,stroke-width:1px
+
+    class Admin,DPL,Mahasiswa actor
+    class UC01,UC02,UC03,UC04,UC05,UC06,UC07,UC08,UC09,UC10,UC11,UC12,UC13,UC14,UC15 usecase
+
+    style SIMKKN fill:#F8FAFC,stroke:#315A9B,stroke-width:2px

@@ -1,0 +1,95 @@
+
+flowchart TD
+
+    Start(["Mulai"])
+
+    A["Admin/LPPM login ke SIM-KKN"]
+    B["Admin membuka menu Data Peserta"]
+    C["Admin memilih fitur Import Data"]
+    D["Admin memilih jenis data:<br/>Mahasiswa atau Dosen"]
+    E["Admin mengunduh template import"]
+    F["Admin mengisi template Excel/CSV"]
+    G["Admin mengunggah file"]
+
+    H{"Apakah format file valid?"}
+
+    I["Sistem menolak file"]
+    J["Sistem membaca isi file"]
+
+    K{"Apakah struktur kolom sesuai template?"}
+
+    L["Sistem menampilkan kesalahan struktur kolom"]
+    M["Sistem memvalidasi setiap baris data"]
+
+    N{"Apakah terdapat data tidak valid?"}
+
+    O["Sistem menampilkan daftar kesalahan data"]
+    P["Admin memperbaiki file"]
+    Q["Admin mengunggah ulang file"]
+
+    R["Sistem memeriksa duplikasi data"]
+    S{"Apakah terdapat data duplikat?"}
+
+    T["Sistem menampilkan data duplikat"]
+    U["Admin menentukan tindakan:<br/>Memperbaiki atau melewati data duplikat"]
+
+    V["Sistem menyiapkan data valid"]
+    W["Sistem menyimpan data ke database"]
+    X["Sistem mencatat riwayat import"]
+    Y["Sistem menampilkan ringkasan hasil import"]
+
+    EndSuccess(["Selesai"])
+    EndFailed(["Import dibatalkan"])
+
+    Start --> A
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+
+    H -- Tidak --> I
+    I --> G
+
+    H -- Ya --> J
+    J --> K
+
+    K -- Tidak --> L
+    L --> F
+
+    K -- Ya --> M
+    M --> N
+
+    N -- Ya --> O
+    O --> P
+    P --> Q
+    Q --> G
+
+    N -- Tidak --> R
+    R --> S
+
+    S -- Ya --> T
+    T --> U
+    U --> V
+
+    S -- Tidak --> V
+
+    V --> W
+    W --> X
+    X --> Y
+    Y --> EndSuccess
+
+    I -. Admin membatalkan .-> EndFailed
+
+    %% Styling
+    classDef startEnd fill:#D1FAE5,stroke:#059669,color:#064E3B
+    classDef process fill:#EFF6FF,stroke:#2563EB,color:#1E3A8A
+    classDef decision fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef error fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+
+    class Start,EndSuccess,EndFailed startEnd
+    class A,B,C,D,E,F,G,J,M,P,Q,R,U,V,W,X,Y process
+    class H,K,N,S decision
+    class I,L,O,T error
